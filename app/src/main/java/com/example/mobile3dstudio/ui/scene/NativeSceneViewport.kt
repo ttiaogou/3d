@@ -47,6 +47,7 @@ import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelInstance
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.safeDestroyGeometry
+import io.github.sceneview.utils.screenToRay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -650,7 +651,6 @@ private fun SceneNode.configureManualModelGestures() {
 private const val LONG_PRESS_TIMEOUT_MS = 1_500L
 private const val EDGE_ROTATION_DEGREES_PER_PIXEL = 0.45f
 
-@Suppress("DEPRECATION")
 private fun screenPointOnCameraFacingPlane(
     cameraNode: CameraNode,
     screenX: Float,
@@ -662,9 +662,9 @@ private fun screenPointOnCameraFacingPlane(
     normalY: Float,
     normalZ: Float
 ): Triple<Float, Float, Float>? = runCatching {
-    val ray = cameraNode.screenPointToRay(screenX, screenY)
-    val origin = ray.getOrigin()
-    val direction = ray.getDirection()
+    val ray = cameraNode.view?.screenToRay(screenX, screenY) ?: return null
+    val origin = ray.origin
+    val direction = ray.direction
     val denominator = direction.x * normalX + direction.y * normalY + direction.z * normalZ
     if (abs(denominator) < 0.00001f) return null
     val distance = (
